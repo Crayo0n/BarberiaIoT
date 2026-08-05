@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-jose[cryptography]
+passlib[bcrypt]
+paho-mqtt
+pyzmq
+python-multipart
+pydantic

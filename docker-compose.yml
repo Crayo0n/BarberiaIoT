@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:latest
+    container_name: barberia_mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+
+  backend-api:
+    build:
+      context: ./backend
+    container_name: barberia_api
+    ports:
+      - "8000:8000"
+      - "5555:5555" # ZMQ Port
+    depends_on:
+      - mqtt-broker
+    environment:
+      - MQTT_BROKER=mqtt-broker
+
+volumes:
+  mosquitto-data:
+  mosquitto-log:
