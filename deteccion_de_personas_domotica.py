@@ -4,7 +4,7 @@ import time
 from ultralytics import YOLO
 
 #Configuración del Puerto Serie (Ajusta 'COM3' o '/dev/ttyUSB0' según tu sistema)
-PUERTO_SERIE = 'COM3'  # En Linux/Mac suele ser '/dev/ttyACM0' o '/dev/ttyUSB0'
+PUERTO_SERIE = '/dev/ttyUSB0'  # En Linux/Mac suele ser '/dev/ttyACM0' o '/dev/ttyUSB0'
 BAUDIOS = 9600
 
 try:

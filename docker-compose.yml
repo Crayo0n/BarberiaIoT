@@ -6,7 +6,6 @@ services:
     container_name: barberia_mqtt
     ports:
       - "1883:1883"
-      - "9001:9001"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
       - mosquitto-data:/mosquitto/data
@@ -17,7 +16,7 @@ services:
       context: ./backend
     container_name: barberia_api
     ports:
-      - "8000:8000"
+      - "8010:8000"
       - "5555:5555" # ZMQ Port
     depends_on:
       - mqtt-broker

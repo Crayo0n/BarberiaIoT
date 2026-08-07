@@ -49,6 +49,7 @@ sensor_state = {
     "temperatura": 0.0,
     "humedad": 0.0,
     "luz_oscuridad": 0,
+    "luz_porcentaje": 0.0,
     "presencia_camara": 0,
     "alarma_activa": False
 }
@@ -78,6 +79,8 @@ def on_message(client, userdata, msg):
             sensor_state["humedad"] = float(payload)
         elif topic == "barberia/sensores/luz":
             sensor_state["luz_oscuridad"] = int(payload)
+        elif topic == "barberia/sensores/luz_raw":
+            sensor_state["luz_porcentaje"] = float(payload)
             
         t_norm = min(max(sensor_state["temperatura"] / 50.0, 0.0), 1.0)
         h_norm = min(max(sensor_state["humedad"] / 100.0, 0.0), 1.0)
@@ -109,6 +112,7 @@ def start_mqtt():
 @app.on_event("startup")
 def startup_event():
     start_mqtt()
+    asyncio.create_task(zmq_listener())
 
 @app.on_event("shutdown")
 def shutdown_event():
@@ -169,12 +173,23 @@ zmq_sub = ctx.socket(zmq.SUB)
 zmq_sub.setsockopt_string(zmq.SUBSCRIBE, "")
 zmq_sub.bind("tcp://0.0.0.0:5555")
 
+latest_frame = b''
+
+async def zmq_listener():
+    global latest_frame
+    try:
+        while True:
+            latest_frame = await zmq_sub.recv()
+    except asyncio.CancelledError:
+        pass
+
 async def video_frame_generator():
     try:
         while True:
-            frame_bytes = await zmq_sub.recv()
-            yield (b'--frame\r\n'
-                   b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
+            if latest_frame:
+                yield (b'--frame\r\n'
+                       b'Content-Type: image/jpeg\r\n\r\n' + latest_frame + b'\r\n')
+            await asyncio.sleep(0.05)
     except asyncio.CancelledError:
         pass
 
@@ -186,3 +201,17 @@ async def video_stream(token: str):
         raise HTTPException(status_code=401, detail="Invalid token for stream")
         
     return StreamingResponse(video_frame_generator(), media_type="multipart/x-mixed-replace; boundary=frame")
+
+from fastapi.responses import Response
+
+@app.get("/api/video/snapshot")
+async def video_snapshot(token: str):
+    try:
+        jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid token")
+        
+    if not latest_frame:
+        raise HTTPException(status_code=404, detail="No frame available")
+        
+    return Response(content=latest_frame, media_type="image/jpeg")

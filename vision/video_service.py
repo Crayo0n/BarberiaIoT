@@ -12,7 +12,7 @@ zmq_pub.connect("tcp://127.0.0.1:5555")
 # --- Estado Local ---
 alarma_activada = False
 presencia_actual = 0
-API_PRESENCIA_URL = "http://127.0.0.1:8000/api/vision/presencia"
+API_PRESENCIA_URL = "http://127.0.0.1:8010/api/vision/presencia"
 
 # --- MQTT Setup ---
 def on_connect(client, userdata, flags, rc):
@@ -27,7 +27,7 @@ def on_message(client, userdata, msg):
         alarma_activada = (payload == "1")
         print(f"Alarma actualizada a: {alarma_activada}")
 
-mqtt_client = mqtt.Client()
+mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1)
 mqtt_client.on_connect = on_connect
 mqtt_client.on_message = on_message
 try:
@@ -93,9 +93,15 @@ while cap.isOpened():
             except:
                 pass
 
+    # Mostrar ventana en la computadora para poder hacer la prueba visual
+    cv2.imshow("Camara de Seguridad - Barberia IoT", frame)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
     # Codificar y enviar por ZMQ (MJPEG compatible)
     _, buffer = cv2.imencode('.jpg', frame, [int(cv2.IMWRITE_JPEG_QUALITY), 60])
     zmq_pub.send(buffer.tobytes())
 
+cv2.destroyAllWindows()
 cap.release()
 mqtt_client.loop_stop()

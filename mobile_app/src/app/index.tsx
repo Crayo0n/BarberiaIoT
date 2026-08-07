@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Switch, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const API_URL = 'http://127.0.0.1:8000'; // Ajustar a la IP de la PC si se usa en un móvil físico (ej. 192.168.1.x)
+const API_URL = 'http://192.168.1.173:8010'; // Ajustar a la IP de la PC si se usa en un móvil físico (ej. 192.168.1.x)
 
 export default function App() {
   const [token, setToken] = useState<string | null>(null);
@@ -11,6 +11,17 @@ export default function App() {
   
   const [sensorData, setSensorData] = useState<any>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [timestamp, setTimestamp] = useState(Date.now());
+
+  const alarmaActiva = sensorData?.sensores?.alarma_activa || false;
+
+  useEffect(() => {
+    let t: any;
+    if (alarmaActiva) {
+      t = setInterval(() => setTimestamp(Date.now()), 1000);
+    }
+    return () => clearInterval(t);
+  }, [alarmaActiva]);
 
   const handleLogin = async () => {
     try {
@@ -110,8 +121,7 @@ export default function App() {
   }
 
   // VISTA DEL DASHBOARD
-  const alarmaActiva = sensorData?.sensores?.alarma_activa || false;
-  const videoUrl = `${API_URL}/api/video/stream?token=${token}`; // El token va por query param para cargar la imagen
+  const snapshotUrl = `${API_URL}/api/video/snapshot?token=${token}&t=${timestamp}`;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -121,24 +131,23 @@ export default function App() {
         {/* Sensores Ambientales */}
         <View style={styles.row}>
           <View style={styles.card}>
-            <Text style={styles.cardLabel}>Temperatura</Text>
+            <Text style={styles.cardLabel}>🌡️ Temperatura</Text>
             <Text style={styles.cardValue}>{sensorData?.sensores?.temperatura ?? '--'}°C</Text>
           </View>
           <View style={styles.card}>
-            <Text style={styles.cardLabel}>Humedad</Text>
-            <Text style={styles.cardValue}>{sensorData?.sensores?.humedad ?? '--'}%</Text>
+            <Text style={styles.cardLabel}>💡 Nivel de Luz</Text>
+            <Text style={[styles.cardValue, {fontSize: 18}]}>
+              {sensorData?.sensores?.luz_porcentaje != null ? `${Math.round(sensorData.sensores.luz_porcentaje)}% ` : '--% '} 
+              ({sensorData?.sensores?.luz_oscuridad ? 'OSCURO' : 'OK'})
+            </Text>
           </View>
         </View>
         
         {/* Actuadores controlados por los Perceptrones */}
         <View style={styles.row}>
-          <View style={[styles.card, sensorData?.actuadores?.extractor ? styles.cardActive : null]}>
-            <Text style={styles.cardLabel}>Extractor de Aire</Text>
-            <Text style={styles.cardValue}>{sensorData?.actuadores?.extractor ? 'ENCENDIDO' : 'APAGADO'}</Text>
-          </View>
           <View style={[styles.card, sensorData?.actuadores?.luces ? styles.cardActive : null]}>
-            <Text style={styles.cardLabel}>Luminarias (AND)</Text>
-            <Text style={styles.cardValue}>{sensorData?.actuadores?.luces ? 'ENCENDIDAS' : 'APAGADAS'}</Text>
+            <Text style={styles.cardLabel}>🚨 Foco de Emergencia (IA)</Text>
+            <Text style={styles.cardValue}>{sensorData?.actuadores?.luces ? 'ENCENDIDO' : 'APAGADO'}</Text>
           </View>
         </View>
 
@@ -161,7 +170,7 @@ export default function App() {
           <View style={styles.videoContainer}>
             {alarmaActiva ? (
               <Image 
-                source={{ uri: videoUrl }} 
+                source={{ uri: snapshotUrl }} 
                 style={styles.video} 
                 resizeMode="contain"
               />

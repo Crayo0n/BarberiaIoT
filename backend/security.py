@@ -7,7 +7,7 @@ from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
 
 # Configuración de Seguridad
-SECRET_KEY = "super_secret_key_para_sistemas_embebidos" # En producción, usar variable de entorno
+SECRET_KEY = "super_secret_key_para_sistemas_embebidos" 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

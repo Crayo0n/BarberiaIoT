@@ -1,0 +1,15 @@
+# Entornos virtuales de Python
+venv/
+.venv/
+vision/venv/
+backend/venv/
+
+# Archivos de caché de Python
+__pycache__/
+*.pyc
+
+# Modelos de Inteligencia Artificial (YOLO)
+*.pt
+
+# Node
+node_modules/
