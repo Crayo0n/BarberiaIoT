@@ -18,7 +18,7 @@ Asegúrate de tener instalado en tu computadora:
 ### 1. Clonar el repositorio
 Para comenzar, clona este repositorio en tu entorno local:
 ```bash
-git clone <URL_DE_TU_REPOSITORIO>
+git clone https://github.com/Crayo0n/BarberiaIoT
 cd BarberiaIoT
 ```
 
