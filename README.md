@@ -13,10 +13,10 @@ Asegúrate de tener instalado en tu computadora:
 
 ---
 
-## 🚀 Pasos de Instalación para el Equipo
+## 🚀 Pasos de Instalación
 
 ### 1. Clonar el repositorio
-Si tu compañero aún no tiene el código, debe clonarlo desde Git:
+Para comenzar, clona este repositorio en tu entorno local:
 ```bash
 git clone <URL_DE_TU_REPOSITORIO>
 cd BarberiaIoT
@@ -70,4 +70,4 @@ Escanea el código QR desde la app **Expo Go** (asegúrate de que tu celular y l
 
 ## 🛠️ Notas Adicionales
 - **Arduino**: El código en `arduino/arduino_mqtt/arduino_mqtt.ino` debe subirse a la placa usando el IDE de Arduino.
-- **Red Local**: Si tu compañero usa su celular físico, debe asegurarse de que la variable `API_URL` en `mobile_app/src/app/index.tsx` apunte a la IP local de *su propia computadora* (ej. `http://192.168.1.50:8010`), de lo contrario la app móvil no podrá comunicarse con el backend.
+- **Red Local**: Para probar la aplicación desde un dispositivo móvil físico, asegúrate de que la variable `API_URL` en `mobile_app/src/app/index.tsx` apunte a la dirección IP local de la computadora donde se está ejecutando el backend (ej. `http://192.168.1.50:8010`). De lo contrario, la app móvil no podrá comunicarse con la API.

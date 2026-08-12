@@ -19,7 +19,7 @@ from security import (
     ALGORITHM
 )
 from datetime import timedelta
-import jwt
+from jose import jwt
 
 app = FastAPI(title="Barbería 4.0 IoT API")
 app.add_middleware(
@@ -41,7 +41,6 @@ class Perceptron:
         suma = (x1 * self.w1) + (x2 * self.w2) + self.bias
         return 1 if suma >= 0 else 0
 
-# Pesos pre-entrenados hipotéticos
 perceptron_clima = Perceptron(w1=0.6, w2=0.6, bias=-0.8)
 perceptron_luz = Perceptron(w1=1.0, w2=1.0, bias=-1.5)
 
