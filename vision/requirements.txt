@@ -1,0 +1,7 @@
+ultralytics>=8.1.0
+opencv-python>=4.9.0
+pyserial>=3.5
+paho-mqtt>=2.0.0
+pyzmq>=25.1.2
+requests>=2.31.0
+pillow>=10.2.0

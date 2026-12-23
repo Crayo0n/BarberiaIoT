@@ -18,13 +18,30 @@ const byte azul = 11;
 const int ldrMin = 540;
 const int ldrMax = 1018;
 
-// Configuración Wi-Fi 
-char ssid[] = "INFINITUM337A";
-char pass[] = "U7cqRY4nPR";
+// Configuración Wi-Fi y MQTT
+// Crea `secrets.h` a partir de `secrets.h.example` para tus credenciales reales (ignorado por Git).
+#if defined(__has_include)
+  #if __has_include("secrets.h")
+    #include "secrets.h"
+  #endif
+#endif
+
+#ifndef WIFI_SSID
+  #define WIFI_SSID "TU_SSID_WIFI"
+#endif
+#ifndef WIFI_PASS
+  #define WIFI_PASS "TU_PASSWORD_WIFI"
+#endif
+#ifndef MQTT_SERVER
+  #define MQTT_SERVER "192.168.1.100"
+#endif
+
+char ssid[] = WIFI_SSID;
+char pass[] = WIFI_PASS;
 int status = WL_IDLE_STATUS;
 
 // Configuración MQTT
-char mqtt_server[] = "192.168.1.173"; // IP local de tu PC en la red del hotspot
+char mqtt_server[] = MQTT_SERVER; // IP local de la PC donde corre el broker Mosquitto
 WiFiEspClient espClient;
 PubSubClient client(espClient);
 

@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  backend-quality:
+    name: Backend Lint & Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install backend & test dependencies
+        run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+
+      - name: Run Ruff linter (backend, simulator & vision syntax)
+        run: ruff check --config backend/pyproject.toml backend scripts vision/video_service.py
+
+      - name: Run Pytest suite
+        working-directory: backend
+        run: pytest -v
+
+  mobile-and-compose-check:
+    name: Expo TypeScript & Docker Compose Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: mobile_app/package-lock.json
+
+      - name: Install mobile_app dependencies
+        working-directory: mobile_app
+        run: npm ci --legacy-peer-deps
+
+      - name: TypeScript typecheck
+        working-directory: mobile_app
+        run: npx tsc --noEmit
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config -q

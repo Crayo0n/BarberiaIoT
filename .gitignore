@@ -4,12 +4,39 @@ venv/
 vision/venv/
 backend/venv/
 
-# Archivos de caché de Python
+# Bytecode y cachés de Python / pruebas / linting
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Modelos de Inteligencia Artificial (YOLO)
 *.pt
 
-# Node
+# Variables de entorno y secretos (incluyendo credenciales Wi-Fi de Arduino)
+.env
+.env.*
+mobile_app/.env
+mobile_app/.env.*
+!.env.example
+!mobile_app/.env.example
+arduino/**/secrets.h
+
+# Node / Expo
 node_modules/
+mobile_app/dist/
+mobile_app/web-build/
+mobile_app/.expo/
+
+# Artefactos de editor, SO y asistentes
+.vscode/
+.idea/
+.claude/
+CLAUDE.md
+AGENTS.md
+.DS_Store
+Thumbs.db
+*.log
