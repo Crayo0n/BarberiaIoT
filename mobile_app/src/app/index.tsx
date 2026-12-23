@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Switch, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const API_URL = 'http://192.168.1.173:8010'; // Ajustar a la IP de la PC si se usa en un móvil físico (ej. 192.168.1.x)
+const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8010').replace(/\/$/, ''); // En móvil físico define EXPO_PUBLIC_API_URL=http://<IP_LAN>:8010 en mobile_app/.env
 
 export default function App() {
   const [token, setToken] = useState<string | null>(null);

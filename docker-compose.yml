@@ -1,27 +1,46 @@
-version: '3.8'
-
 services:
   mqtt-broker:
     image: eclipse-mosquitto:latest
     container_name: barberia_mqtt
+    restart: unless-stopped
     ports:
       - "1883:1883"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
       - mosquitto-data:/mosquitto/data
       - mosquitto-log:/mosquitto/log
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -t '$$SYS/broker/uptime' -C 1 -i healthcheck -W 3 >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   backend-api:
     build:
       context: ./backend
     container_name: barberia_api
+    restart: unless-stopped
     ports:
       - "8010:8000"
       - "5555:5555" # ZMQ Port
     depends_on:
-      - mqtt-broker
+      mqtt-broker:
+        condition: service_healthy
     environment:
       - MQTT_BROKER=mqtt-broker
+      - MQTT_PORT=1883
+      - SECRET_KEY=${SECRET_KEY:-super_secret_key_para_sistemas_embebidos}
+      - JWT_ALGORITHM=${JWT_ALGORITHM:-HS256}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      - VISION_API_TOKEN=${VISION_API_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   mosquitto-data:
